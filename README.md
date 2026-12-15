@@ -1,89 +1,94 @@
 # Bibliographic & Citation Explorer
 
-**Interactive research companion | Digital Humanities | University of Bologna**
+This project grew out of the Computational Management of Data course in the Digital Humanities and Digital Knowledge programme at the University of Bologna.
 
-Portfolio extension by **Shabnam Kishanifarahani**, building on the original collaborative university coursework project.
+Together with Saman Abdolrashidi and Mahboobeh Shafaei Darestani, I developed a hybrid query engine that brings bibliographic and citation data together through relational and semantic data models.
 
-[Explore the interactive dataset](https://shabnam-kishanifarahani.github.io/bibliographic-citation-explorer/) · [Original hybrid query engine](https://github.com/shabnam-kishanifarahani/hybrid-bibliographic-citation-engine)
+I later developed a web interface to make the original dataset and its query capabilities accessible directly through a browser.
 
-## Overview
+[Explore the website](https://shabnam-kishanifarahani.github.io/bibliographic-citation-explorer/) · [Original project](https://github.com/shabnam-kishanifarahani/hybrid-bibliographic-citation-engine)
 
-This project makes a bibliographic and citation dataset accessible through an interactive browser interface. It extends the original hybrid relational/semantic query engine with an independent presentation and exploration layer. The original academic implementation combines SQLite for bibliographic metadata with RDF citation data in Blazegraph and a Python query interface. The browser uses a reproducible snapshot of the same source records, rather than a live database connection.
+## Working with bibliographic and citation data
 
-## Dataset
+The original implementation uses Python and SQLite to manage bibliographic metadata, while citation relationships are represented in RDF and queried through Blazegraph using SPARQL.
 
-| Measure | Count |
-| --- | ---: |
+The web interface provides an independent way to explore the same dataset. It supports:
+
+- Bibliographic search by title, author, venue and identifier.
+- Exploration of citation relationships and local citation networks.
+- Author and journal self-citation analysis.
+- Publication and citation date filtering.
+- Citation timespan filtering.
+- Visualisation of citation creation years.
+- CSV export of filtered records.
+
+## The dataset
+
+| Description | Records |
+|---|---:|
 | Bibliographic records | 10,708 |
-| Citation records (unique OCI) | 13,146 |
-| Author self-citation flags | 298 |
-| Journal self-citation flags | 403 |
-| Records with both flags | 44 |
+| Citation records | 13,146 |
+| Author self-citations | 298 |
+| Journal self-citations | 403 |
+| Citations carrying both self-citation flags | 44 |
 | Citations with both endpoints resolved | 13,144 |
 | Bibliographic records without titles | 1,957 |
-| Citation records with whole-year timespans (PnY) | 4,858 |
+| Citations with whole-year timespans | 4,858 |
 
-These counts describe the supplied coursework dataset only. Self-citation flags are taken as provided and can overlap. Two cited identifiers have no matching metadata record; unresolved endpoints remain visible. Missing titles and other missing values are not imputed. Citation creation dates are recorded source values, not publication dates. The dataset does not establish comprehensive citation coverage.
+The original source records have been preserved. Missing metadata is not inferred or replaced, and self-citation flags are retained as provided in the source dataset.
 
-## Features
+The figures describe this particular dataset rather than the wider scholarly citation landscape.
 
-- Search by title, author, venue and identifier; citation searches can target either endpoint, citing works or cited works.
-- Filter publication and citation records by recorded year; filter citations by self-citation flags and whole-year timespan.
-- Explore the distribution of citation creation years and select a year to filter records.
-- Inspect bibliographic metadata, identifiers and local directed citation networks. The graph displays up to six direct citation records in each direction; counts cover all matching records. Use the record links or the "View all" controls for further exploration.
-- Export filtered records as CSV (list values are joined with semicolons; potential spreadsheet formulas are escaped).
+## Implementation
 
-## Architecture
+The browser interface uses a reproducible snapshot generated from the original JSON and CSV files through a Python script.
 
-```text
-Original coursework (preserved)             Browser extension
-JSON -> SQLite                               JSON + CSV
-CSV  -> RDF / Blazegraph                       | Python snapshot builder
-         |                                     v
-     Python query engine                    dataset.js
-                                               | JavaScript filters and OMID joins
-                                               v
-                                            Interactive explorer / CSV export
+Publication identifiers are used to connect bibliographic records with citation relationships. Searching, filtering and network visualisation are performed in JavaScript without requiring a live database connection.
+
+The original Python implementation remains available in the repository. The web interface is an independent extension rather than a replacement for the original SQL and SPARQL query engine.
+
+Citation networks display up to six direct citation records in each direction, while the associated counts include all matching records. Timespan filters use whole-year durations, consistent with the original implementation.
+
+## Running the project
+
+Open `index.html` in a browser to use the interactive interface. No additional installation is required.
+
+Alternatively, run a local server:
+
+```bash
+python -m http.server 8000
 ```
 
-The browser is an independent implementation, not a live SQL or SPARQL client and not a validated equivalent of every Python query. The original engine accepts date strings; the browser filters recorded year prefixes. When a timespan bound is set, the browser includes only durations matching `PnY`, consistent with the original parser's accepted duration format. The interface searches metadata aliases as strings and joins citation endpoints using primary OMIDs. It does not infer author identities or citation impact outside this dataset.
-
-## Repository structure
-
-| File or directory | Purpose |
-| --- | --- |
-| `index.html`, `web/` | Static browser interface and assets |
-| `web/build_data.py` | Reproducible snapshot generator (Python standard library) |
-| `web/dataset.js` | Generated compact source-record snapshot |
-| `dh_metadata.json`, `dh_citations.csv` | Unmodified original datasets |
-| `impl1.py`, `project_test.py`, `requirements.txt` | Original collaborative engine and demonstration workflow, preserved without changes |
-| `tests/` | Snapshot validation and optional browser smoke tests |
-
-## Run the browser locally
-
-Open `index.html` in a modern browser. No backend or package installation is required. Alternatively, serve the repository with `python -m http.server 8000` and open `http://localhost:8000/`.
-
-To regenerate the snapshot:
+To regenerate and validate the browser dataset:
 
 ```bash
 python web/build_data.py
 python -m unittest discover -s tests -p 'test_snapshot.py'
 ```
 
-For the original live engine, install `requirements.txt` and configure a local Blazegraph instance, following the [original repository instructions](https://github.com/shabnam-kishanifarahani/hybrid-bibliographic-citation-engine). The original demonstration script retains its original local-network endpoint; replace it in a local copy with your own accessible endpoint. This extension does not require that endpoint or send data to it.
+For the original Python implementation, follow the instructions in the original project repository. A configured Blazegraph instance is required.
 
-## Attribution and scope
+## Repository structure
 
-The original query engine and source data come from the collaborative coursework repository linked above. This portfolio extension presents an additional browser-based exploration workflow; it does not claim that the original engine was developed individually. No live Blazegraph integration is claimed for the extension. Source records are unchanged, and the snapshot is generated directly from them.
+| File or directory | Purpose |
+|---|---|
+| `index.html` | Website entry point |
+| `web/` | Browser interface, visualisation and dataset generation |
+| `dh_metadata.json` | Original bibliographic metadata |
+| `dh_citations.csv` | Original citation records |
+| `impl1.py` | Original Python query engine |
+| `project_test.py` | Original demonstration workflow |
+| `requirements.txt` | Python dependencies |
+| `tests/` | Data validation and browser tests |
 
-## Validation
+The browser extension is tested separately from the original database implementation. It does not claim full equivalence with every query supported by the Python engine.
 
-The five snapshot tests compare selected source fields exactly and verify record counts, flags, identifier coverage and date/timespan counts. Optional browser smoke checks exercise the interface using locally inlined copies of the packaged HTML/CSS/JavaScript (no live deployment required):
+## Credits
 
-```bash
-python -m pip install playwright
-python -m playwright install chromium
-python tests/browser_smoke.py
-```
+**Original project:** Shabnam Kishanifarahani, Saman Abdolrashidi and Mahboobeh Shafaei Darestani.
 
-The snapshot and isolated Chromium checks passed during packaging. The original Blazegraph workflow and live GitHub Pages deployment were not exercised in these checks.
+**Web interface:** Shabnam Kishanifarahani.
+
+Computational Management of Data  
+Digital Humanities and Digital Knowledge  
+University of Bologna
